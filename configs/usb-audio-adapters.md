@@ -1,16 +1,16 @@
 # USB Audio Adapter Compatibility
 
-| Device | USB VID:PID | Mic / line in | Mic channels tested | Mic Sample rates | USB identification | USB capture | USB playback | ESP-IDF override fix |
+| # | Device | USB VID:PID | DAC / ADC | Mic channels needed | USB identification | USB capture | USB playback | ESP-IDF override fix |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Dongle 1 (One jack on cable USB-A/C) several | `0666:0880` | Mono mic | 2 (1 not OK) | 44.1 / 48 kHz | SPACETOUCH | 1 ch, 16-bit, 44.1 / 48 kHz | 2 ch, 16/24-bit, 44.1 / 48 kHz | Fix #2 needed |
-| Dongle 2 (one jack on cable USB-A) | `001f:0b23` | Mono mic | 2 (1 not OK) | 44.1 / 48 kHz | AB17X (generic) | 1 ch, 16-bit, 44.1 / 48 kHz | 2 ch, 16/24-bit, 44.1 / 48 kHz | NOT WORKING |
-| Dongle 3 (transparent) | `001f:0b21` | Mono mic | 1 (2 not OK) | 48 kHz | Bluetrum AB13X | 1 ch, 48 kHz | 2 ch, 48 kHz reported on one variant | without fix #2 on S3 *noise |
-| Dongle 4 (White dongle) | `001f:0b21` | Mono mic | 1 (2 not OK) | 44.1 / 48 kHz | Generic | 1 ch, 16-bit, 48 kHz | 2 ch, 16-bit, 48 kHz | No fix needed *noise |
-| Dongle 5 (black, two jacks) | `1b3f:2008` | Mono mic | 1 (2 not OK) | 44.1 / 48 kHz | Generalplus USB Audio | 1 ch, 16-bit, 44.1 / 48 kHz | 2 ch, 16-bit, 44.1 / 48 kHz (published dump for this USB ID) | No fix needed |
-| Dongle 6 (black and white, two jacks) | `1b3f:2008` | Mono mic | 1 (2 not OK) | 44.1 / 48 kHz | GeneralPlus | 1 ch, 16-bit, 44.1 / 48 kHz | 2 ch, 16-bit, 44.1 / 48 kHz | No fix needed |
-| Dongle 7 (Creative Play! 3) | `041e:324d` | Mono mic | 2 (1 not OK) | 44.1 / 48 kHz | Sound Blaster Play! 3 | 1 ch, 16/24-bit, 44.1 / 48 kHz | 2 ch, 16/24-bit, 44.1 / 48 / 96kHz Playback tested on S31| No fix needed |
-| Dongle 8 (fat white dongle) | `3302:20c1` | Mono mic | 1 (2 not OK) | 44.1 / 48 kHz | TTGK Technology | 1 ch, 16/24-bit, 44.1 / 48 kHz | 2 ch, 16/24/32-bit, 44.1/48/96 kHz | No fix needed |
-| Fun Generation UA-202 | `08bb:29c2` | line in / phono in (turntable) | 2 (1 OK) | 48 kHz | TI PCM2902C | 2 ch, 16-bit, up to 48 kHz | 2 ch, 16-bit, 32 / 44.1 / 48 kHz | Fix #1 needed |
+| 1 | One jack on cable USB-A/C (several) | `0666:0880` | Spacetouch SPV30xx / SPV50xx | 2 (1 not OK) | SPACETOUCH | Mono mic, 1 ch, 16-bit, 44.1 / 48 kHz | 2 ch, 16/24-bit, 44.1 / 48 kHz | Fix #2 needed |
+| 2 | One jack on cable USB-A | `001f:0b23` | Bluetrum AB17x | 2 (1 not OK) | AB17X (generic) | Mono mic, 1 ch, 16-bit, 44.1 / 48 kHz | 2 ch, 16/24-bit, 44.1 / 48 kHz | NOT WORKING |
+| 3 | White/Transparent dongle | `001f:0b21` | Bluetrum AB13x (AB136D/T) | 1 (2 not OK) | Bluetrum AB13X (generic) | Mono mic, 1 ch, 48 kHz | 2 ch, 48 kHz (reported on one variant) | Without Fix #2 on S3 (*noise) |
+| 4 | Black/Black & White, two jacks | `1b3f:2008` | Generalplus GPD8102B / GPD8106B | 1 (2 not OK) | GeneralPlus | Mono mic, 1 ch, 16-bit, 44.1 / 48 kHz | 2 ch, 16-bit, 44.1 / 48 kHz | No fix needed |
+| 5 | Creative Play! 3 | `041e:324d` | Creative integrated USB codec | 2 (1 not OK) | Sound Blaster Play! 3 | Mono mic, 1 ch, 16/24-bit, 44.1 / 48 kHz | 2 ch, 16/24-bit, 44.1 / 48 / 96 kHz (playback tested on S3) | No fix needed |
+| 6 | Fat white dongle | `3302:20c1` | KT Micro KT02H20 | 1 (2 not OK) | TTGK Technology | Mono mic, 1 ch, 16/24-bit, 44.1 / 48 kHz | 2 ch, 16/24/32-bit, 44.1 / 48 / 96 kHz | No fix needed |
+| 7 | Fun Generation UA-202 | `08bb:29c2` | TI PCM2902C | 2 (1 OK) | TI PCM2902C | Stereo line/phono in, 2 ch, 16-bit, up to 48 kHz | 2 ch, 16-bit, 32 / 44.1 / 48 kHz | Fix #1 needed |
+
+
 
 
 ## ESP-IDF overrides
@@ -41,13 +41,9 @@ Add the relevant setting under `esp32.framework.sdkconfig_options`.
 
 <img width="300" alt="a6516aa7-73f1-455d-9326-e70cd08cfae0" src="https://github.com/user-attachments/assets/e8495697-72f7-4679-82cf-70d3e42c60f6" />
 
-<img width="300" alt="ca3efb3b-f072-488f-8b3e-7634fc1236b3" src="https://github.com/user-attachments/assets/467b62b1-1517-43af-838e-bff160ab8cf8" />
+<img width="300" alt="905b2de4-2ebf-4feb-83b4-ae7975a55f62" src="https://github.com/user-attachments/assets/6e6c9a1c-76bf-4e5c-95da-65030a86e4bb" />
 
-<img width="300" alt="8a27dbd5-ea2d-44af-b85f-f8ea3ea6605b" src="https://github.com/user-attachments/assets/d4f14e8b-0076-4a72-b60a-57ac85c415fe" />
-
-<img width="300" alt="2aa68699-ce88-43b3-8f80-da0badb88686" src="https://github.com/user-attachments/assets/500c59d4-0922-4a33-9df0-13bb736c5ed8" />
-
-<img width="300" alt="a14a3f2c-7f0e-44bd-89dd-48df5fb8b367" src="https://github.com/user-attachments/assets/00f274ca-2e68-43c8-8873-ce0fa230b2f6" />
+<img width="300" alt="b40f62c1-ad2a-46d0-bf74-c9b30598d6ef" src="https://github.com/user-attachments/assets/1a1885d7-8d6e-4e0d-a7f0-0a40f8e91129" />
 
 <img width="300" alt="0e999505-ccaf-4d93-9b46-7ea6f3d08dba" src="https://github.com/user-attachments/assets/64e15d7f-8e0c-4ba7-bd15-b9f6b4542a6b" />
 
