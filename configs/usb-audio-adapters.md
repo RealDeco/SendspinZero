@@ -2,8 +2,8 @@
 
 | Device | USB VID:PID | Mic / line in | Mic channels tested | Mic Sample rates | USB identification | USB capture | USB playback | ESP-IDF override fix |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Dongle 1 (One jack on cable USB-C) | `0666:0880` | Mono mic | 2 (1 not OK) | 44.1 / 48 kHz | SPACETOUCH | 1 ch, 16-bit, 44.1 / 48 kHz | 2 ch, 16/24-bit, 44.1 / 48 kHz | Fix #2 needed |
-| Dongle 2 (one jack on cable) | `0666:0880` | Mono mic | 2 (1 not OK) | 44.1 / 48 kHz | SPACETOUCH USB Audio | 1 ch, 16-bit, 44.1 / 48 kHz | 2 ch, 16/24-bit, 44.1 / 48 kHz | Fix #2 needed |
+| Dongle 1 (One jack on cable USB-A/C) several | `0666:0880` | Mono mic | 2 (1 not OK) | 44.1 / 48 kHz | SPACETOUCH | 1 ch, 16-bit, 44.1 / 48 kHz | 2 ch, 16/24-bit, 44.1 / 48 kHz | Fix #2 needed |
+| Dongle 2 (one jack on cable USB-A) | `001f:0b23` | Mono mic | 2 (1 not OK) | 44.1 / 48 kHz | AB17X (generic) | 1 ch, 16-bit, 44.1 / 48 kHz | 2 ch, 16/24-bit, 44.1 / 48 kHz | NOT WORKING |
 | Dongle 3 (transparent) | `001f:0b21` | Mono mic | 1 (2 not OK) | 48 kHz | Bluetrum AB13X | 1 ch, 48 kHz | 2 ch, 48 kHz reported on one variant | without fix #2 on S3 *noise |
 | Dongle 4 (White dongle) | `001f:0b21` | Mono mic | 1 (2 not OK) | 44.1 / 48 kHz | Generic | 1 ch, 16-bit, 48 kHz | 2 ch, 16-bit, 48 kHz | No fix needed *noise |
 | Dongle 5 (black, two jacks) | `1b3f:2008` | Mono mic | 1 (2 not OK) | 44.1 / 48 kHz | Generalplus USB Audio | 1 ch, 16-bit, 44.1 / 48 kHz | 2 ch, 16-bit, 44.1 / 48 kHz (published dump for this USB ID) | No fix needed |
@@ -37,9 +37,9 @@ Add the relevant setting under `esp32.framework.sdkconfig_options`.
   The ESP32-P4 and S31 have enough FIFO for both. On the S3, pick a card that doesn't need fix #2 if you want
   the mic too. Fix #1 is fine (the UA-202 does both on the S3).
 
-<img width="300" alt="93800e9a-4475-43db-83a1-08c08af2f8bc" src="https://github.com/user-attachments/assets/28e3a1e1-0b7d-4795-9469-b334c81c60f8" />
+<img width="300" alt="908d6ae3-a540-4cf0-aedf-f89cf8c2b23a" src="https://github.com/user-attachments/assets/69c8bd21-1c16-420d-9796-cbce4fe3dee0" />
 
-<img width="300" alt="993bf435-8d90-4a2b-bacf-6fb1eb3dd527" src="https://github.com/user-attachments/assets/bd460323-ee13-4a84-a185-c212610a9b85" />
+<img width="300" alt="a6516aa7-73f1-455d-9326-e70cd08cfae0" src="https://github.com/user-attachments/assets/e8495697-72f7-4679-82cf-70d3e42c60f6" />
 
 <img width="300" alt="ca3efb3b-f072-488f-8b3e-7634fc1236b3" src="https://github.com/user-attachments/assets/467b62b1-1517-43af-838e-bff160ab8cf8" />
 
