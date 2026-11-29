@@ -55,3 +55,7 @@ Add the relevant setting under `esp32.framework.sdkconfig_options`.
 
 <img width="300" alt="f6ecbb18-b2a6-4bdb-9260-e83e32ec90fe" src="https://github.com/user-attachments/assets/0226ea84-872c-4963-924d-2a53c0ac5d6c" />
 
+Other cables might needed: USB-A female to USB-C male, USB-C female to USB-A male, mic & speaker splitter for dongles with just one jack.
+
+<img width="600" alt="727b5f9d-1de0-4677-9af2-f6555e644dc5" src="https://github.com/user-attachments/assets/a13357e7-2c14-4cdd-8ba7-5624f24eccb2" />
+
