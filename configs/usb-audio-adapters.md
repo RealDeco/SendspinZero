@@ -1,18 +1,64 @@
 # USB Audio Adapter Compatibility
 
-| # | Device | USB VID:PID | DAC / ADC | Mic channels needed | USB identification | USB capture | USB playback | ESP-IDF override fix |
+| # | Device | VID:PID | Chip | UAC | Mic ch | Capture | Playback | Fix |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | One jack on cable USB-A/C (several) | `0666:0880` | Spacetouch SPV30xx / SPV50xx | 2 (1 not OK) | SPACETOUCH | Mono mic, 1 ch, 16-bit, 44.1 / 48 kHz | 2 ch, 16/24-bit, 44.1 / 48 kHz | Fix #2 needed |
-| 2 | One jack on cable USB-A | `001f:0b23` | Bluetrum AB17x | 2 (1 not OK) | AB17X (generic) | Mono mic, 1 ch, 16-bit, 44.1 / 48 kHz | 2 ch, 16/24-bit, 44.1 / 48 kHz | No fix needed |
-| 3 | White/Transparent dongle | `001f:0b21` | Bluetrum AB13x (AB136D/T) | 1 (2 not OK) | Bluetrum AB13X (generic) | Mono mic, 1 ch, 48 kHz | 2 ch, 48 kHz (reported on one variant) | Without Fix #2 on S3 (*noise) |
-| 4 | Black/Black & White, two jacks | `1b3f:2008` | Generalplus GPD8102B / GPD8106B | 1 (2 not OK) | GeneralPlus | Mono mic, 1 ch, 16-bit, 44.1 / 48 kHz | 2 ch, 16-bit, 44.1 / 48 kHz | No fix needed |
-| 5 | Creative Play! 3 | `041e:324d` | Creative integrated USB codec | 2 (1 not OK) | Sound Blaster Play! 3 | Mono mic, 1 ch, 16/24-bit, 44.1 / 48 kHz | 2 ch, 16/24-bit, 44.1 / 48 / 96 kHz (playback tested on S3) | No fix needed |
-| 6 | Fat white dongle | `3302:20c1` | KT Micro KT02H20 | 1 (2 not OK) | TTGK Technology | Mono mic, 1 ch, 16/24-bit, 44.1 / 48 kHz | 2 ch, 16/24/32-bit, 44.1 / 48 / 96 kHz | No fix needed |
-| 7 | AXAGON ADA-HA | `31b2:2037` | KT Micro ? | 1 (2 not OK) | RYDZ Technology | Mono mic, 1 ch, 16/24-bit, 44.1 / 48 kHz | 2 ch, 16/24/32-bit, 44.1 / 48 / 96 kHz | No fix needed |
-| 8 | Fun Generation UA-202 | `08bb:29c2` | TI PCM2902C | 2 (1 OK) | TI PCM2902C | Stereo line/phono in, 2 ch, 16-bit, up to 48 kHz | 2 ch, 16-bit, 32 / 44.1 / 48 kHz | Fix #1 needed |
+| 1 | One jack on cable A/C | `0666:0880` | Spacetouch SPV30xx/50xx | 1 | 2 | 1 ch, 16-bit, 44.1/48 | 16/24-bit, 44.1/48 | #2 |
+| 2 | One jack on cable A | `001f:0b23` | Bluetrum AB17x | 1 | 2 | 1 ch, 16-bit, 44.1/48 | 16/24-bit, 44.1/48 | – |
+| 3 | White dongle | `001f:0b21` | Bluetrum AB13x | 1 | 1 | 1 ch, 48 | 48 ³ | ⁴ |
+| 4 | Two jacks | `1b3f:2008` | Generalplus GPD810x | 1 | 1 | 1 ch, 16-bit, 44.1/48 | 16-bit, 44.1/48 | – |
+| 5 | Creative Play! 3 | `041e:324d` | Creative | 1 | 2 | 2 ch, 16/24-bit, 44.1/48 | 16/24-bit, 44.1/48/88.2/96 | ⁵ |
+| 6 | Fat white dongle | `3302:20c1` | KT Micro KT02H20 | 1/2 ² | 1 | 1 ch, 16/24-bit, 44.1/48 | 16/24/32-bit, 44.1/48/96 ⁶ | – |
+| 7 | AXAGON ADA-HA ¹ | `31b2:2037` | KT Micro | 1/2 ² | 1 | 1 ch, 16-bit, 48 | 16/24/32-bit, 44.1/48/88.2/96 ⁷ | ⁵ |
+| 8 | Fun Generation UA-202 | `08bb:29c2` | TI PCM2902C | 1 | 2 (1 OK) | 2 ch, 16-bit, ≤48 | 16-bit, 32/44.1/48 | #1 ⁸ |
 
+Rates in kHz; playback is always 2 ch. **UAC**: USB Audio Class 1 or 2. **Mic ch**: channels to configure
+(`usb_mic_channels`); the other count does not work unless noted. **Fix**: see [ESP-IDF overrides](#esp-idf-overrides).
 
+USB identification (product name shown by the card): 1 SPACETOUCH, 2 AB17X, 3 Bluetrum AB13X, 4 GeneralPlus,
+5 Sound Blaster Play! 3, 6 TTGK Technology, 7 RYDZ Technology, 8 TI PCM2902C.
 
+¹ The ADA-HA changes its USB layout with what is plugged into its jack. Speakers only: speaker on interface 1, no
+mic. With a TRRS headset or a mic/speaker splitter: mic on interface 1, speaker on interface 2. Plugging or pulling
+the jack makes the card reconnect on USB. Leave `uac2: speaker_interface` unset for it.
+
+² Dual-mode: UAC2 on a High-Speed host port (ESP32-S31, ESP32-P4), UAC1 on a Full-Speed port (ESP32-S3). The card
+picks the mode from the port speed. UAC2 needs the [uac2 component](#uac1-uac2-and-the-uac2-component).
+
+³ Reported on one variant.
+
+⁴ Without Fix #2 on the S3 (*noise).
+
+⁵ 16-bit: no fix needed. 24-bit (and 32-bit on the ADA-HA) on the S3: Fix #2. On the Play! 3 that makes it speaker
+only, see [Fix #2 and the ESP32-S3](#fix-2-and-the-esp32-s3-count-the-bytes).
+
+⁶ In UAC2 mode (S31): 24/32-bit only, 44.1/48/96.
+
+⁷ In UAC2 mode (S31): 44.1/48/96, no 88.2.
+
+⁸ Set automatically by the uac2 component.
+
+## UAC1, UAC2 and the uac2 component
+
+ESPHome's own `usb_audio` (and Espressif's `usb_host_uac` driver under it) only plays UAC1 devices.
+[chrisuthe/esphome-usb-audio-uac2](https://github.com/chrisuthe/esphome-usb-audio-uac2) replaces both and plays
+UAC1 and UAC2 devices:
+
+```yaml
+external_components:
+  - source: github://chrisuthe/esphome-usb-audio-uac2
+    components: [uac2, usb_audio]
+```
+
+- **UAC (USB speed)** in the table: UAC1 = USB Audio Class 1.0, UAC2 = 2.0; FS = Full-Speed (12 Mbit/s),
+  HS = High-Speed (480 Mbit/s). In the log, UAC1 sets the rate with `Set EP <n> frequency`, UAC2 with
+  `Set clock <n> frequency`.
+- **ESP32-S3:** its USB port is Full-Speed, so dual-mode cards run UAC1 there and every card in the table works
+  with either driver. Only a card with no UAC1 mode needs the component, and that is untested on the S3.
+- **ESP32-S31 / ESP32-P4:** High-Speed port. Dual-mode cards run UAC2 there and need the component.
+- With the component, only the sample rate must match the card exactly. Bit depth and channel count are converted
+  to the card's nearest setting, and a setting that doesn't fit the USB FIFO is dropped for the next one (e.g. the
+  ADA-HA falls back from 24-bit to 16-bit on the S3 without Fix #2). The stock driver stays silent instead.
+- The component sets `CONFIG_USB_HOST_CONTROL_TRANSFER_MAX_SIZE` to 4096 itself, so Fix #1 is not needed with it.
 
 ## ESP-IDF overrides
 
@@ -23,20 +69,36 @@ Add the relevant setting under `esp32.framework.sdkconfig_options`.
 | #1 | `CONFIG_USB_HOST_CONTROL_TRANSFER_MAX_SIZE: "4096"` |
 | #2 | `CONFIG_USB_HOST_HW_BUFFER_BIAS_PERIODIC_OUT: y` |
 
-  ### Fix #2 and the ESP32-S3: speaker or mic, not both
-  
-  Some cards (like Dongle 3) declare a much larger USB packet for playback than they actually use (600 bytes,
-  while 48 kHz / 16-bit stereo needs about 196). ESP-IDF reserves USB buffer memory (FIFO) for the declared
-  size, so these cards need fix #2 to play at all.
-  
-  The ESP32-S3 has too little USB FIFO to hold that 600-byte playback buffer and a 2-channel mic stream at
-  the same time. With fix #2 and the mic at 2 channels, ESPHome stops the build with *"The requested USB
-  packets don't fit the FIFO split..."*. So on the S3, a card that needs fix #2 is **speaker only**: set the
-  mic to 1 channel (`usb_mic_channels: "1"`) or remove the mic. The build then passes and the speaker works,
-  but the mic won't, because these cards only send 2 channels.
-  
-  The ESP32-P4 and S31 have enough FIFO for both. On the S3, pick a card that doesn't need fix #2 if you want
-  the mic too. Fix #1 is fine (the UA-202 does both on the S3).
+### Fix #2 and the ESP32-S3: count the bytes
+
+A card's playback settings declare their USB packet size for the card's fastest rate, not the one you use. Some
+cards (like Dongle 3) also declare far more than they use (600 bytes, while 48 kHz / 16-bit stereo needs about
+196). ESP-IDF reserves USB buffer memory (FIFO) for the declared size:
+
+| Playback setting (declared for 96 kHz) | Packet | Without Fix #2 (448 bytes) |
+| --- | --- | --- |
+| 16-bit stereo | ~388 bytes | fits |
+| 24-bit stereo | ~582 bytes | needs Fix #2 |
+| 32-bit stereo | ~772 bytes | needs Fix #2 |
+
+Fix #2 gives most of the S3's small FIFO to playback and leaves the mic (periodic IN) only 128 bytes:
+
+| Mic at 48 kHz / 16-bit | Packet | With Fix #2 (128 bytes) |
+| --- | --- | --- |
+| 1 channel | 96 bytes | fits |
+| 2 channels | 192 bytes | doesn't fit |
+
+So on the S3:
+
+- **Cards with a 1-channel mic** (3, 4, 6, 7) can use Fix #2 and keep the mic.
+- **Cards that send a 2-channel mic** (1, 2, 5, 8) choose:
+  - Fix #2 on: 24-bit (or a card that over-declares), **speaker only**. With the mic at 2 channels, ESPHome stops
+    the build with *"The requested USB packets don't fit the FIFO split..."*. With the mic set to 1 channel the
+    build passes, but the mic fails at runtime, because the card only sends 2 channels.
+  - Fix #2 off: `usb_bits_per_sample: "16"` plus the mic (`usb_mic_channels: "2"`). Tested with the Play! 3.
+- Fix #1 is fine (the UA-202 does both on the S3).
+
+The ESP32-P4 and S31 have enough FIFO for both.
 
 <img width="300" alt="908d6ae3-a540-4cf0-aedf-f89cf8c2b23a" src="https://github.com/user-attachments/assets/69c8bd21-1c16-420d-9796-cbce4fe3dee0" />
 
@@ -57,4 +119,3 @@ Add the relevant setting under `esp32.framework.sdkconfig_options`.
 Other cables might needed: USB-A female to USB-C male, USB-C female to USB-A male, mic & speaker splitter for dongles with just one jack.
 
 <img width="600" alt="727b5f9d-1de0-4677-9af2-f6555e644dc5" src="https://github.com/user-attachments/assets/a13357e7-2c14-4cdd-8ba7-5624f24eccb2" />
-
