@@ -26,7 +26,7 @@ picks the mode from the port speed. UAC2 needs the [uac2 component](#uac1-uac2-a
 
 ³ Reported on one variant.
 
-⁴ Without Fix #2 on the S3 (*noise).
+⁴ Without Fix #2 on the S3.
 
 ⁵ 16-bit: no fix needed. 24-bit (and 32-bit on the ADA-HA) on the S3: Fix #2. On the Play! 3 that makes it speaker
 only, see [Fix #2 and the ESP32-S3](#fix-2-and-the-esp32-s3-count-the-bytes).
