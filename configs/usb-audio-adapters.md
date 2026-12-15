@@ -7,7 +7,7 @@
 | 3 | White dongle | `001f:0b21` | Bluetrum AB13x | 1 | 1 | 1 ch, 48 | 48 ³ | ⁴ |
 | 4 | Two jacks | `1b3f:2008` | Generalplus GPD810x | 1 | 1 | 1 ch, 16-bit, 44.1/48 | 16-bit, 44.1/48 | – |
 | 5 | Creative Play! 3 | `041e:324d` | Creative | 1 | 2 | 2 ch, 16/24-bit, 44.1/48 | 16/24-bit, 44.1/48/88.2/96 | ⁵ |
-| 6 | Fat white dongle | `3302:20c1` | KT Micro KT02H20 | 1/2 ² | – | – | 16/24/32-bit, 44.1/48/88.2/96 ⁹ | ⁵ |
+| 6 | Fat white dongle | `3302:20c1` | KT Micro KT02H20 | 1/2 ² | 1 | 1 ch, 16/24-bit, 44.1/48 | 16/24/32-bit, 44.1/48/88.2/96 ⁹ | ⁵ |
 | 7 | AXAGON ADA-HA ¹ | `31b2:2037` | KT Micro | 1/2 ² | 1 | 1 ch, 16-bit, 48 | 16/24/32-bit, 44.1/48/88.2/96 ⁷ ⁹ | ⁵ |
 | 8 | Fun Generation UA-202 | `08bb:29c2` | TI PCM2902C | 1 | 2 (1 OK) | 2 ch, 16-bit, ≤48 | 16-bit, 32/44.1/48 | #1 ⁸ |
 
@@ -28,7 +28,8 @@ picks the mode from the port speed. UAC2 needs the [uac2 component](#uac1-uac2-a
 
 ⁴ Without Fix #2 on the S3.
 
-⁵ 16-bit: no fix needed. 24-bit (and 32-bit on the ADA-HA and Fat white dongle) on the S3: Fix #2. On the Play! 3 that makes it speaker
+⁵ 16-bit: no fix needed. 24-bit (and 32-bit on the ADA-HA) on the S3: Fix #2. 32-bit on the Fat white dongle does not start on the S3 (see
+[Fix #2 and the ESP32-S3](#fix-2-and-the-esp32-s3-count-the-bytes)). On the Play! 3 that makes it speaker
 only, see [Fix #2 and the ESP32-S3](#fix-2-and-the-esp32-s3-count-the-bytes).
 
 ⁷ In UAC2 mode (S31): 44.1/48/96, no 88.2.
@@ -65,9 +66,10 @@ external_components:
 
 - **Dual-mode KT Micro cards (6, 7) on the ESP32-S3: silent at 88.2/96 kHz in 24-bit.** In UAC1 mode the card says
   it supports 24-bit at 44.1/48/88.2/96 kHz, with rate control and an endpoint big enough for 96 kHz (582 bytes).
-  The ESP accepts the format and sends the audio without errors (`0 failed` packets), but there is no sound. 48/24
-  and 96/16 play. Native UAC1 cards (1, 5) play 96/24 on the same setup, so this looks like a bug in the KT Micro
-  firmware's UAC1 mode. In that mode the Fat white dongle also has an async playback endpoint with no feedback
+  The ESP accepts the format and sends the audio without errors (`0 failed` packets), but there is no sound. The card even
+  reports the rate it was set to (the uac2 component reads it back: 96000) and still plays nothing. 48/24 and 96/16
+  play. Native UAC1 cards (1, 5) play 96/24 on the same setup, so this is a bug in the KT Micro firmware's UAC1
+  mode. In that mode the Fat white dongle also has an async playback endpoint with no feedback
   endpoint, and its 24/32-bit rate list is out of order (44.1, 88.2, 48, 96).
 - **Card plugged in at boot not detected (ESP32-S3).** A card that is already plugged in when the ESP starts is not
   found until it is unplugged and plugged in again. Plugging in after boot works.
@@ -91,7 +93,7 @@ cards also declare far more than they use (600 bytes, while 48 kHz / 16-bit ster
 | --- | --- | --- |
 | 16-bit stereo | ~388 bytes | fits |
 | 24-bit stereo | ~582 bytes | needs Fix #2 |
-| 32-bit stereo | ~772 bytes | needs Fix #2 |
+| 32-bit stereo | ~772 bytes | doesn't fit, not even with Fix #2 (the S3 gives playback at most 600) |
 
 Fix #2 gives most of the S3's small FIFO to playback and leaves the mic (periodic IN) only 128 bytes:
 
@@ -102,7 +104,7 @@ Fix #2 gives most of the S3's small FIFO to playback and leaves the mic (periodi
 
 So on the S3:
 
-- **Cards with a 1-channel mic** (3, 4, 7) can use Fix #2 and keep the mic.
+- **Cards with a 1-channel mic** (3, 4, 6, 7) can use Fix #2 and keep the mic.
 - **Cards that send a 2-channel mic** (1, 2, 5, 8) choose:
   - Fix #2 on: 24-bit (or a card that over-declares), **speaker only**. With the mic at 2 channels, ESPHome stops
     the build with *"The requested USB packets don't fit the FIFO split..."*. With the mic set to 1 channel the
