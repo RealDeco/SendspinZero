@@ -136,8 +136,9 @@ number:
     entity_category: config
     unit_of_measurement: s
     min_value: 0
-    max_value: 1800
+    max_value: 60
     step: 1
+    mode: box
     initial_value: 5
     optimistic: true
     restore_value: true
@@ -163,9 +164,10 @@ number:
     entity_category: config
     unit_of_measurement: s
     min_value: 0
-    max_value: 1800
+    max_value: 60
     step: 1
-    initial_value: 30
+    mode: box
+    initial_value: 5
     optimistic: true
     restore_value: true
 
