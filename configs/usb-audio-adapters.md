@@ -10,6 +10,8 @@
 | 6 | Fat white dongle | `3302:20c1` | KT Micro KT02H20 | 1/2 ² | 1 | 1 ch, 16/24-bit, 44.1/48 | 16/24/32-bit, 44.1/48/88.2/96 ⁹ | ⁵ |
 | 7 | AXAGON ADA-HA ¹ | `31b2:2037` | KT Micro | 1/2 ² | 1 | 1 ch, 16-bit, 48 | 16/24/32-bit, 44.1/48/88.2/96 ⁷ ⁹ | ⁵ |
 | 8 | Fun Generation UA-202 | `08bb:29c2` | TI PCM2902C | 1 | 2 (1 OK) | 2 ch, 16-bit, ≤48 | 16-bit, 32/44.1/48 | #1 ⁸ |
+| 9 | Cubilux HLMS-C4 | `0bda:4dc7` | Realtek | 1 | 2 | 2 ch, 16-bit, 44.1/48 ¹⁰ | 16/24-bit, 44.1/48/96 | ¹¹ |
+| 10 | Cubilux CB5 | `0bda:4f26` | Realtek | 2 | ? | 3 inputs ¹² | 16/24/32-bit, 44.1/48/88.2/96 ¹² | Not on S3 ¹² |
 
 Rates in kHz; playback is always 2 ch. **UAC**: USB Audio Class 1 or 2. **Mic ch**: channels to configure
 (`usb_mic_channels`); the other count does not work unless noted. **Fix**: see [ESP-IDF overrides](#esp-idf-overrides).
@@ -39,6 +41,18 @@ only, see [Fix #2 and the ESP32-S3](#fix-2-and-the-esp32-s3-count-the-bytes).
 ⁹ On the S3 (UAC1 mode) the card lists 88.2/96 kHz for every bit depth, but 24-bit is silent at 88.2/96 kHz. 16-bit
 plays up to 96 kHz, 24-bit up to 48 kHz. Use 48 kHz / 24-bit. See [Known issues](#known-issues).
 
+¹⁰ The mic and the line-in are separate recording interfaces: 1 (16-bit, 44.1/48 kHz) and 2 (16/24-bit, 48 kHz).
+The uac2 component only opens the first one, so the line-in can't be used yet. Same on the S3 and S31: the card is
+UAC1 / Full-Speed only.
+
+¹¹ Each playback setting is sized for its own rate, so 48 kHz / 24-bit (372 bytes) needs no fix on the S3, and the
+mic still fits. 96 kHz on the S3 needs Fix #2 and then plays 16-bit only (the 24-bit setting is 744 bytes). On the
+S31, 96 kHz / 24-bit fits.
+
+¹² UAC2 even on the S3's Full-Speed port, but with packet sizes made for High-Speed, so it plays nothing on the S3.
+S31 not tested yet. Outputs: headphones (interface 4) and line out (interface 5), not usable at the same time.
+Inputs: two mic jacks and a line-in, as three separate recording interfaces.
+
 ## UAC1, UAC2 and the uac2 component
 
 ESPHome's own `usb_audio` (and Espressif's `usb_host_uac` driver under it) only plays UAC1 devices.
@@ -54,8 +68,8 @@ external_components:
 - **UAC (USB speed)** in the table: UAC1 = USB Audio Class 1.0, UAC2 = 2.0; FS = Full-Speed (12 Mbit/s),
   HS = High-Speed (480 Mbit/s). In the log, UAC1 sets the rate with `Set EP <n> frequency`, UAC2 with
   `Set clock <n> frequency`.
-- **ESP32-S3:** its USB port is Full-Speed, so dual-mode cards run UAC1 there and every card in the table works
-  with either driver. Only a card with no UAC1 mode needs the component, and that is untested on the S3.
+- **ESP32-S3:** its USB port is Full-Speed, so dual-mode cards run UAC1 there. A card with no UAC1 mode needs the
+  component, and only works if its Full-Speed packets are big enough for the rate; the CB5 (10) is not.
 - **ESP32-S31 / ESP32-P4:** High-Speed port. Dual-mode cards run UAC2 there and need the component.
 - With the component, only the sample rate must match the card exactly. Bit depth and channel count are converted
   to the card's nearest setting, and a setting that doesn't fit the USB FIFO is dropped for the next one (e.g. the
@@ -71,6 +85,11 @@ external_components:
   play. Native UAC1 cards (1, 5) play 96/24 on the same setup, so this is a bug in the KT Micro firmware's UAC1
   mode. In that mode the Fat white dongle also has an async playback endpoint with no feedback
   endpoint, and its 24/32-bit rate list is out of order (44.1, 88.2, 48, 96).
+- **UAC2 card with High-Speed packet sizes on the ESP32-S3: no sound.** The CB5 (10) stays UAC2 on a Full-Speed
+  port, but its packets (124/186/248 bytes) only fit High-Speed: at Full-Speed that is about 31 stereo frames per
+  ms, too little for 48 kHz. The uac2 component still picks a 96 kHz setting because the card's clock lists it.
+- **Only the first recording interface can be used.** Cards with separate mic and line-in inputs (9, 10) record from
+  the first one the device announces; the uac2 component has no option to choose another yet.
 - **Card plugged in at boot not detected (ESP32-S3).** A card that is already plugged in when the ESP starts is not
   found until it is unplugged and plugged in again. Plugging in after boot works.
 
@@ -105,7 +124,7 @@ Fix #2 gives most of the S3's small FIFO to playback and leaves the mic (periodi
 So on the S3:
 
 - **Cards with a 1-channel mic** (3, 4, 6, 7) can use Fix #2 and keep the mic.
-- **Cards that send a 2-channel mic** (1, 2, 5, 8) choose:
+- **Cards that send a 2-channel mic** (1, 2, 5, 8, 9) choose:
   - Fix #2 on: 24-bit (or a card that over-declares), **speaker only**. With the mic at 2 channels, ESPHome stops
     the build with *"The requested USB packets don't fit the FIFO split..."*. With the mic set to 1 channel the
     build passes, but the mic fails at runtime, because the card only sends 2 channels.
@@ -129,6 +148,10 @@ The ESP32-P4 and S31 have enough FIFO for both.
 <img width="300" alt="ded459be-e571-46db-b65c-ea58d703156a" src="https://github.com/user-attachments/assets/52e66566-8f43-42d6-b4ba-4ebfb35b1f14" />
 
 <img width="300" alt="f6ecbb18-b2a6-4bdb-9260-e83e32ec90fe" src="https://github.com/user-attachments/assets/0226ea84-872c-4963-924d-2a53c0ac5d6c" />
+
+<img width="300" alt="bfc633fb-9b3e-4dff-b404-6643d1bdf9e4" src="https://github.com/user-attachments/assets/46462ddd-4af5-4512-9e93-d39ecdfd528d" />
+
+<img width="300" alt="ef88577f-f748-4d37-bc70-c526f8463f09" src="https://github.com/user-attachments/assets/61162db1-e1f4-4532-a824-26f8a2c5ffc9" />
 
 Other cables might needed: USB-A female to USB-C male, USB-C female to USB-A male, mic & speaker splitter for dongles with just one jack.
 
