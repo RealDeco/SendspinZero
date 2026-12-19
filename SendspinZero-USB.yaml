@@ -17,8 +17,8 @@ esphome:
   name: ${name}
   friendly_name: ${friendly_name}
   # usb_audio first shipped in 2026.11.0
-  min_version: 2026.11.0
-  name_add_mac_suffix: true
+  min_version: 2026.12.0
+  name_add_mac_suffix: false
   project:
     name: realdeco.zero_usb
     version: "2026.11.0"
@@ -263,6 +263,7 @@ sendspin:
       channels: [0]  # Mono; [0, 1] for a card with a real stereo line-in (needs usb_mic_channels "2")
       bits_per_sample: ${usb_mic_bits_per_sample}  # 16 or 24
       gain_factor: 1
+    codec: flac
     on_streaming_started:
       - binary_sensor.template.publish:
           id: line_in_streaming
