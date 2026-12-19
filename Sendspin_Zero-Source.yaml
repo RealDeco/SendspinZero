@@ -6,7 +6,7 @@ substitutions:
 esphome:
   name: ${name}
   friendly_name: ${friendly_name}
-  min_version: 2026.11.0
+  min_version: 2026.12.0
   name_add_mac_suffix: true
   project:
     name: realdeco.sendspin_zero
@@ -86,6 +86,7 @@ sendspin:
       # PCM1808 is a 24-bit ADC; 16 halves the bandwidth
       bits_per_sample: 24
       gain_factor: 1
+    codec: flac
     on_streaming_started:
       - binary_sensor.template.publish:
           id: line_in_streaming
