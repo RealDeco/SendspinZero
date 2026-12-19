@@ -1,22 +1,13 @@
 substitutions:
   name: sendspinzero-usb
   friendly_name: SendspinZero-USB
-  micsource_microphone: usb_mic  # Used by the micsource package
 
   # The USB card's audio formats; the card must support them exactly, or the log lists what it does
   usb_sample_rate: "48000"  # Speaker, Hz: 44100 or 48000 (the resamplers and pipelines stop at 48000)
   usb_bits_per_sample: "16"  # Speaker, bits: 16 or 24 (also what Music Assistant sends)
   usb_mic_sample_rate: "48000"  # Mic, Hz
   usb_mic_bits_per_sample: "16"  # Mic, bits
-  usb_mic_channels: "2"  # Mic, 1 or 2 (some cards only offer stereo; channel 0 is used)
-
-# Optional: stream the card's mic/line-in to Music Assistant as a Sendspin source. Uncomment to add it.
-packages:
-  micsource:
-    url: https://github.com/RealDeco/SendspinZero
-    ref: main
-    refresh: 1d
-    files: [configs/micsource.yaml]
+  usb_mic_channels: "1"  # Mic, 1 or 2 (some cards only offer stereo; channel 0 is used)
 
 # Optional wake word during music ("Wake word during music" switch, default off); music is ducked 20 dB while
 # the voice assistant runs. No echo cancellation: loud music near the mic means fewer detections.
@@ -53,8 +44,8 @@ esp32:
     sdkconfig_options:
       CONFIG_ESP32S3_DATA_CACHE_64KB: "y"
       CONFIG_ESP32S3_DATA_CACHE_LINE_64B: "y"
-      CONFIG_USB_HOST_CONTROL_TRANSFER_MAX_SIZE: "4096" #needed for fun generation ua202
-#      CONFIG_USB_HOST_HW_BUFFER_BIAS_PERIODIC_OUT: y #only S31, don't use on S3
+#      CONFIG_USB_HOST_CONTROL_TRANSFER_MAX_SIZE: "4096"
+#      CONFIG_USB_HOST_HW_BUFFER_BIAS_PERIODIC_OUT: "y"
 psram:
   mode: quad
   speed: 80MHz
@@ -221,7 +212,7 @@ sendspin:
 
 audio_file:
   - id: timer_finished_sound
-    file: https://github.com/esphome/home-assistant-voice-pe/raw/dev/sounds/timer_finished.flac
+    file: https://github.com/RealDeco/SendspinZero/raw/main/configs/timer_16k_12bit.flac
   - id: ready_sound
     file: https://github.com/RealDeco/xiaozhi-esphome/raw/main/sounds/popup.flac
 
