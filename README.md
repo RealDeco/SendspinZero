@@ -577,11 +577,14 @@ Keeping the microphone separate from the speaker makes it easier for the assista
 
 ## SendspinZero-USB
 
-This one is a little different from the other SendspinZero devices. There are no audio components to wire up, just two wires for power!
+This one is a little different from the other SendspinZero devices. There are no audio components to wire up, just two wires for power or no wires at all if using a splitter cable.
 
 <img width="300" src="https://github.com/user-attachments/assets/a1c3251e-4798-446e-bf81-f5aaf2e43461" />
 
 <img width="300" src="https://github.com/user-attachments/assets/9e113583-8c35-4b08-a658-ec26416de624" />
+
+<img width="300" src="https://github.com/user-attachments/assets/d33f3b04-26e3-4583-a332-3c31b4c7dac0" />
+
 
 You’ll find the 3D files in the [`3D_Files`](3D_Files) folder.
 
