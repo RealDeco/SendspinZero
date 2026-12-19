@@ -108,10 +108,27 @@ That gives a total of **9 variants**:
     <td><a href="https://realdeco.github.io/SendspinZero/Sendspin_Zero-Source/"><img src="https://img.shields.io/badge/FLASH-FIRMWARE-ff6b00?style=for-the-badge&labelColor=111827" alt="Open Installer"></a></td>
   </tr>
   <tr>
+    <td><strong>SendspinZero Ear</strong></td>
+    <td><a href="https://realdeco.github.io/SendspinZero/Sendspin_Zero-Ear/"><img src="https://img.shields.io/badge/FLASH-FIRMWARE-ff6b00?style=for-the-badge&labelColor=111827" alt="Open Installer"></a></td>
+  </tr>
+</table>
+
+  <br>
+
+<table>
+  <tr>
     <td><strong>SendspinZero USB</strong></td>
     <td><a href="https://realdeco.github.io/SendspinZero/SendspinZero-USB/"><img src="https://img.shields.io/badge/FLASH-FIRMWARE-ff6b00?style=for-the-badge&labelColor=111827" alt="Open Installer"></a></td>
   </tr>
+  <tr>
+    <td><strong>SendspinZero USB VA</strong></td>
+    <td><a href="https://realdeco.github.io/SendspinZero/SendspinZero-USB-VA/"><img src="https://img.shields.io/badge/FLASH-FIRMWARE-ff6b00?style=for-the-badge&labelColor=111827" alt="Open Installer"></a></td>
+  </tr>  <tr>
+    <td><strong>SendspinZero USB UAC2</strong></td>
+    <td><a href="https://realdeco.github.io/SendspinZero/SendspinZero-USB-UAC2/"><img src="https://img.shields.io/badge/FLASH-FIRMWARE-ff6b00?style=for-the-badge&labelColor=111827" alt="Open Installer"></a></td>
+  </tr>
 </table>
+
 
 </div>
 
