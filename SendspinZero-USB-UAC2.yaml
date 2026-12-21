@@ -22,6 +22,9 @@ uac2:
   # speaker_interface: 5 #CB5
   # microphone_interface: 2 #CB5
 
+usb_host:
+  enable_hubs: true
+
 esphome:
   name: ${name}
   friendly_name: ${friendly_name}
