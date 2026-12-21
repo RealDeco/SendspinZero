@@ -22,12 +22,11 @@ substitutions:
 esphome:
   name: ${name}
   friendly_name: ${friendly_name}
-  # usb_audio first shipped in 2026.11.0
-  min_version: 2026.11.0
+  min_version: 2026.12.0
   name_add_mac_suffix: true
   project:
     name: realdeco.zero_usb
-    version: "2026.11.0"
+    version: "2026.12.0"
   on_boot:
     - priority: -100
       then:
