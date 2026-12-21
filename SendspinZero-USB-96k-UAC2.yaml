@@ -1,0 +1,177 @@
+substitutions:
+  name: sendspinzero-usb
+  friendly_name: SendspinZero-USB
+
+  usb_sample_rate: "96000"
+  usb_bits_per_sample: "24"
+  usb_buffer_size: "19200"
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  min_version: 2026.12.0
+  name_add_mac_suffix: false
+  project:
+    name: realdeco.zero_usb
+    version: "2026.12.0"
+
+external_components:
+  - source: github://chrisuthe/esphome-usb-audio-uac2
+    components: [uac2, usb_audio]
+    refresh: 1h
+uac2:
+  # Only for a device with several outputs: the playback interface to prefer, when the select below is Automatic
+  # speaker_interface: 4
+
+esp32:
+  variant: esp32s3
+  flash_size: 4MB
+  cpu_frequency: 240MHz
+  framework:
+    type: esp-idf
+    log_level: INFO
+    advanced:
+      flash_chip: generic
+    sdkconfig_options:
+      CONFIG_ESP32S3_DATA_CACHE_64KB: "y"
+      CONFIG_ESP32S3_DATA_CACHE_LINE_64B: "y"
+      CONFIG_USB_HOST_CONTROL_TRANSFER_MAX_SIZE: "4096"
+      CONFIG_USB_HOST_HW_BUFFER_BIAS_PERIODIC_OUT: "y"
+
+psram:
+  mode: quad
+  speed: 80MHz
+
+api:
+
+ota:
+  - platform: esphome
+
+logger:
+  level: VERBOSE
+  hardware_uart: UART0
+
+wifi:
+  ap:
+
+improv_serial:
+
+captive_portal:
+
+usb_audio:
+  id: usb_audio_hub
+
+speaker:
+  - platform: usb_audio
+    id: usb_speaker
+    sample_rate: ${usb_sample_rate}
+    bits_per_sample: ${usb_bits_per_sample}bit
+    num_channels: 2
+    buffer_size: ${usb_buffer_size}
+
+sendspin:
+  id: sendspin_hub
+  task_stack_in_psram: false
+
+media_source:
+  - platform: sendspin
+    id: sendspin_media_source
+    sample_rate: ${usb_sample_rate}
+    bits_per_sample: ${usb_bits_per_sample}
+    codecs: [flac, pcm]
+
+media_player:
+  - platform: sendspin
+    id: sendspin_group_media_player
+    name: Sendspin Group Media Player
+
+  - platform: speaker_source
+    name: None
+    id: speaker_media_player
+
+    media_pipeline:
+      format: FLAC
+      sample_rate: ${usb_sample_rate}
+      num_channels: 2
+      speaker: usb_speaker
+      sources:
+        - sendspin_media_source
+
+text_sensor:
+  - platform: usb_audio
+    name: "USB output in use"
+
+select:
+  # Which output of a device with several to play on; the choice is kept over restarts
+  - platform: usb_audio
+    name: "Preferred USB output"
+    
+button:
+  - platform: template
+    name: "Dump USB Descriptor"
+    entity_category: diagnostic
+    on_press:
+      - lambda: |-
+          static const char *const TAG = "usb_dump";
+          usb_host_client_config_t client_cfg = {};
+          client_cfg.is_synchronous = false;
+          client_cfg.max_num_event_msg = 5;
+          client_cfg.async.client_event_callback = [](const usb_host_client_event_msg_t *, void *) {};
+          client_cfg.async.callback_arg = nullptr;
+          usb_host_client_handle_t client;
+          if (usb_host_client_register(&client_cfg, &client) != ESP_OK) {
+            ESP_LOGE(TAG, "Could not register USB host client");
+            return;
+          }
+          uint8_t addrs[8];
+          int num = 0;
+          usb_host_device_addr_list_fill(sizeof(addrs), addrs, &num);
+          if (num == 0) ESP_LOGW(TAG, "No USB device connected");
+          for (int k = 0; k < num; k++) {
+            usb_device_handle_t dev;
+            if (usb_host_device_open(client, addrs[k], &dev) != ESP_OK) continue;
+            usb_device_info_t info;
+            usb_host_device_info(dev, &info);
+            const usb_device_desc_t *dd;
+            usb_host_get_device_descriptor(dev, &dd);
+            ESP_LOGI(TAG, "Device %04x:%04x speed %s", dd->idVendor, dd->idProduct,
+                     info.speed == USB_SPEED_FULL ? "FULL" : info.speed == USB_SPEED_LOW ? "LOW" : "HIGH");
+            const usb_config_desc_t *cfg;
+            if (usb_host_get_active_config_descriptor(dev, &cfg) == ESP_OK) {
+              const uint8_t *p = (const uint8_t *) cfg;
+              int total = cfg->wTotalLength, i = 0, cur_class = 0, cur_sub = 0;
+              while (i + 2 <= total) {
+                int len = p[i], type = p[i + 1];
+                if (len < 2 || i + len > total) break;
+                if (type == 0x04) {
+                  cur_class = p[i + 5];
+                  cur_sub = p[i + 6];
+                  ESP_LOGI(TAG, "  Interface %u alt %u", p[i + 2], p[i + 3]);
+                } else if (type == 0x24 && cur_class == 1 && cur_sub == 2 && p[i + 2] == 0x02 && len == 6) {
+                  ESP_LOGI(TAG, "    UAC2 format: subslot %u, %u bits", p[i + 4], p[i + 5]);
+                } else if (type == 0x24 && cur_class == 1 && cur_sub == 2 && p[i + 2] == 0x02 && len >= 8) {
+                  ESP_LOGI(TAG, "    UAC1 format: %u ch, subframe %u, %u bits, %u rates:", p[i + 4], p[i + 5],
+                           p[i + 6], p[i + 7]);
+                  if (p[i + 7] == 0 && len >= 14) {
+                    ESP_LOGI(TAG, "      continuous %u - %u Hz", p[i + 8] | (p[i + 9] << 8) | (p[i + 10] << 16),
+                             p[i + 11] | (p[i + 12] << 8) | (p[i + 13] << 16));
+                  }
+                  for (int r = 0; r < p[i + 7] && 8 + 3 * r + 2 < len; r++) {
+                    ESP_LOGI(TAG, "      %u Hz",
+                             p[i + 8 + 3 * r] | (p[i + 9 + 3 * r] << 8) | (p[i + 10 + 3 * r] << 16));
+                  }
+                } else if (type == 0x05) {
+                  static const char *const sync[] = {"none", "async", "adaptive", "sync"};
+                  ESP_LOGI(TAG, "    EP 0x%02x %s sync %s wMaxPacketSize %d bInterval %u", p[i + 2],
+                           (p[i + 2] & 0x80) ? "IN" : "OUT", sync[(p[i + 3] >> 2) & 3],
+                           (p[i + 4] | (p[i + 5] << 8)) & 0x7FF, p[i + 6]);
+                } else if (type == 0x25) {
+                  ESP_LOGI(TAG, "    EP_GENERAL: sampling freq control %s", (p[i + 3] & 0x01) ? "YES" : "NO");
+                }
+                i += len;
+              }
+            }
+            usb_host_device_close(client, dev);
+          }
+          for (int r = 0; r < 5; r++) usb_host_client_handle_events(client, 0);
+          usb_host_client_deregister(client);
